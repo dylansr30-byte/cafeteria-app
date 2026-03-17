@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#C8490A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ITSCO Café">
+<title>ITSCO Cafetería</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#C8490A;--brand-dark:#9B3508;--brand-light:#F4703A;--amber:#F5A623;--cream:#FFF8F2;--warm-gray:#F2EDE8;--text:#1A1209;--text-muted:#7A6A5A;--success:#2D9B5A;--danger:#D93025;--info:#0077B6;--radius:18px;--radius-sm:10px;--shadow:0 4px 24px rgba(200,73,10,.10);--shadow-lg:0 12px 48px rgba(200,73,10,.18);--nav-h:68px;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);overflow:hidden;}
+
+/* AUTH */
+#auth-screen{position:fixed;inset:0;background:linear-gradient(160deg,var(--brand) 0%,var(--brand-dark) 55%,#3A1505 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:100;}
+.auth-logo{text-align:center;margin-bottom:36px;}
+.auth-logo .icon{font-size:60px;margin-bottom:8px;}
+.auth-logo h1{font-family:'Fraunces',serif;font-size:30px;color:white;}
+.auth-logo p{color:rgba(255,255,255,.7);font-size:14px;margin-top:4px;}
+.auth-card{background:white;border-radius:28px;padding:28px 24px;width:100%;max-width:400px;box-shadow:0 32px 80px rgba(0,0,0,.4);}
+.auth-tabs{display:flex;background:var(--warm-gray);border-radius:var(--radius-sm);padding:4px;margin-bottom:24px;gap:4px;}
+.auth-tab{flex:1;padding:10px;text-align:center;border:none;background:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--text-muted);cursor:pointer;transition:all .2s;}
+.auth-tab.active{background:white;color:var(--brand);box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.auth-form{display:flex;flex-direction:column;gap:14px;}
+.auth-form.hidden{display:none;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;}
+.form-group input,.form-group select,.form-group textarea{padding:13px 15px;border:2px solid var(--warm-gray);border-radius:var(--radius-sm);font-size:15px;font-family:'DM Sans',sans-serif;background:var(--cream);transition:border-color .2s;outline:none;width:100%;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--brand);}
+.btn-primary{padding:15px;background:var(--brand);color:white;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;width:100%;}
+.btn-primary:active{transform:scale(.97);background:var(--brand-dark);}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed;}
+.hint{text-align:center;font-size:12px;color:var(--text-muted);margin-top:4px;}
+
+/* APP */
+#app{position:fixed;inset:0;display:none;flex-direction:column;}
+#app.visible{display:flex;}
+
+/* TOP BAR */
+.top-bar{background:var(--brand);color:white;padding:16px 20px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;padding-top:calc(env(safe-area-inset-top,0px) + 16px);}
+.top-bar h2{font-family:'Fraunces',serif;font-size:21px;font-weight:900;}
+.top-bar-right{display:flex;align-items:center;gap:10px;}
+.saldo-badge{background:rgba(255,255,255,.2);padding:6px 12px;border-radius:20px;font-size:13px;font-weight:700;}
+.avatar-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.25);border:none;color:white;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+/* PAGES */
+.pages{flex:1;overflow:hidden;position:relative;}
+.page{position:absolute;inset:0;overflow-y:auto;padding-bottom:calc(var(--nav-h) + 16px);background:var(--cream);display:none;}
+.page.active{display:block;}
+.page-content{padding:20px;}
+
+/* BOTTOM NAV */
+.bottom-nav{height:var(--nav-h);background:white;display:flex;align-items:center;border-top:1px solid var(--warm-gray);flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 20px rgba(0,0,0,.06);}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;cursor:pointer;border:none;background:none;color:var(--text-muted);transition:color .2s;position:relative;}
+.nav-item.active{color:var(--brand);}
+.nav-icon{font-size:22px;}
+.nav-label{font-size:11px;font-weight:600;}
+.nav-badge{position:absolute;top:4px;right:calc(50% - 22px);background:var(--danger);color:white;border-radius:10px;min-width:18px;height:18px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;}
+.nav-badge.hidden{display:none;}
+
+/* HOME */
+.hero-card{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-light) 100%);border-radius:var(--radius);padding:22px;color:white;margin-bottom:20px;position:relative;overflow:hidden;}
+.hero-card::before{content:'☕';position:absolute;right:-10px;top:-10px;font-size:110px;opacity:.12;transform:rotate(-15deg);}
+.hero-card h3{font-family:'Fraunces',serif;font-size:26px;font-weight:900;margin-bottom:3px;}
+.hero-card p{opacity:.85;font-size:13px;}
+.hero-saldo{margin-top:18px;}
+.hero-saldo .label{font-size:11px;opacity:.75;text-transform:uppercase;letter-spacing:1px;}
+.hero-saldo .amount{font-family:'Fraunces',serif;font-size:38px;font-weight:900;}
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;}
+.quick-card{background:white;border-radius:var(--radius);padding:18px 14px;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s;}
+.quick-card:active{transform:scale(.95);}
+.qc-icon{font-size:30px;margin-bottom:7px;}
+.qc-label{font-size:13px;font-weight:700;}
+.qc-sub{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.section-title{font-family:'Fraunces',serif;font-size:19px;font-weight:700;margin-bottom:14px;}
+.activity-list{display:flex;flex-direction:column;gap:10px;}
+.activity-item{background:white;border-radius:var(--radius-sm);padding:13px 15px;display:flex;align-items:center;gap:13px;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.act-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.act-icon.compra{background:#FEF3E8;}
+.act-icon.recarga{background:#E8F9EF;}
+.act-icon.devolucion{background:#E8F0FE;}
+.act-info{flex:1;}
+.act-info .title{font-weight:600;font-size:13px;}
+.act-info .date{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.act-amount{font-weight:700;font-size:14px;}
+.act-amount.neg{color:var(--danger);}
+.act-amount.pos{color:var(--success);}
+
+/* MENU */
+.cat-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.cat-scroll::-webkit-scrollbar{display:none;}
+.cat-chip{flex-shrink:0;padding:8px 16px;background:white;border:2px solid var(--warm-gray);border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.cat-chip.active{background:var(--brand);border-color:var(--brand);color:white;}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.menu-card{background:white;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s;}
+.menu-card:active{transform:scale(.97);}
+.menu-card-img{height:100px;display:flex;align-items:center;justify-content:center;font-size:46px;background:linear-gradient(135deg,#FDE8D0,#F5C49A);}
+.menu-card-body{padding:11px;}
+.menu-card-body h4{font-weight:700;font-size:13px;margin-bottom:3px;line-height:1.3;}
+.menu-card-body p{font-size:11px;color:var(--text-muted);margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;}
+.menu-card-footer{display:flex;align-items:center;justify-content:space-between;}
+.menu-price{font-family:'Fraunces',serif;font-size:15px;font-weight:900;color:var(--brand);}
+.btn-add{width:30px;height:30px;background:var(--brand);border:none;border-radius:8px;color:white;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;line-height:1;}
+
+/* CARRITO */
+.cart-empty{text-align:center;padding:60px 20px;}
+.cart-empty .ei{font-size:70px;margin-bottom:14px;}
+.cart-empty h3{font-family:'Fraunces',serif;font-size:21px;margin-bottom:8px;}
+.cart-empty p{color:var(--text-muted);font-size:14px;}
+.cart-item{background:white;border-radius:var(--radius);padding:15px;margin-bottom:10px;display:flex;align-items:center;gap:13px;box-shadow:var(--shadow);}
+.cart-icon{font-size:34px;width:50px;height:50px;display:flex;align-items:center;justify-content:center;background:var(--warm-gray);border-radius:11px;flex-shrink:0;}
+.cart-info{flex:1;}
+.cart-info h4{font-weight:700;font-size:14px;}
+.cart-info p{font-size:12px;color:var(--text-muted);margin-top:2px;}
+.qty-controls{display:flex;align-items:center;gap:10px;}
+.qty-btn{width:30px;height:30px;border:2px solid var(--warm-gray);background:white;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.qty-num{font-weight:700;font-size:16px;min-width:22px;text-align:center;}
+.cart-sticky{background:white;border-radius:var(--radius);padding:16px;margin:0;box-shadow:var(--shadow-lg);border:1px solid var(--warm-gray);}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.cart-total-row .lbl{font-size:14px;color:var(--text-muted);}
+.cart-total-row .amt{font-family:'Fraunces',serif;font-size:24px;font-weight:900;color:var(--brand);}
+textarea.notes{width:100%;padding:11px 13px;border:2px solid var(--warm-gray);border-radius:var(--radius-sm);font-size:14px;font-family:'DM Sans',sans-serif;resize:none;outline:none;margin-bottom:12px;background:var(--cream);}
+textarea.notes:focus{border-color:var(--brand);}
+.btn-order{width:100%;padding:15px;background:var(--brand);color:white;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;}
+.btn-order:active{background:var(--brand-dark);transform:scale(.98);}
+.btn-order:disabled{opacity:.6;}
+
+/* PEDIDOS */
+.order-card{background:white;border-radius:var(--radius);padding:16px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer;}
+.order-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.order-num{font-family:'Fraunces',serif;font-size:15px;font-weight:900;}
+.order-date{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.status-badge{padding:5px 11px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+.status-badge.pendiente{background:#FEF3E8;color:var(--brand);}
+.status-badge.preparando{background:#E8F0FE;color:var(--info);}
+.status-badge.listo{background:#E8F9EF;color:var(--success);}
+.status-badge.entregado{background:#F0F0F0;color:#666;}
+.status-badge.cancelado{background:#FEE8E8;color:var(--danger);}
+.order-footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+.order-items-count{font-size:12px;color:var(--text-muted);}
+.order-total{font-weight:700;font-size:15px;color:var(--brand);}
+
+/* SALDO */
+.saldo-hero{background:linear-gradient(135deg,var(--brand) 0%,var(--amber) 100%);border-radius:var(--radius);padding:26px;color:white;margin-bottom:22px;text-align:center;position:relative;overflow:hidden;}
+.saldo-hero::before{content:'💰';position:absolute;right:-10px;bottom:-10px;font-size:90px;opacity:.15;}
+.saldo-hero .lbl{font-size:12px;opacity:.8;text-transform:uppercase;letter-spacing:1px;}
+.saldo-hero .amt{font-family:'Fraunces',serif;font-size:50px;font-weight:900;margin:6px 0;}
+.montos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+.monto-chip{padding:14px 8px;background:white;border:2px solid var(--warm-gray);border-radius:var(--radius-sm);text-align:center;cursor:pointer;font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:var(--brand);transition:all .2s;}
+.monto-chip.selected{border-color:var(--brand);background:#FEF0E8;}
+.monto-chip:active{transform:scale(.95);}
+.recarga-row{background:white;border-radius:var(--radius-sm);padding:13px 15px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.recarga-info .name{font-weight:600;font-size:14px;}
+.recarga-info .sub{font-size:11px;color:var(--text-muted);margin-top:2px;}
+
+/* AYUDA */
+.help-form{background:white;border-radius:var(--radius);padding:22px;margin-bottom:20px;box-shadow:var(--shadow);}
+.help-form h3{font-family:'Fraunces',serif;font-size:17px;margin-bottom:16px;}
+.msg-card{background:white;border-radius:var(--radius);padding:15px;margin-bottom:10px;box-shadow:var(--shadow);}
+.msg-asunto{font-weight:700;margin-bottom:5px;font-size:14px;}
+.msg-texto{font-size:13px;color:var(--text-muted);line-height:1.5;margin-bottom:8px;}
+.msg-respuesta{background:#E8F9EF;border-radius:var(--radius-sm);padding:11px;margin-top:8px;}
+.msg-r-label{font-size:11px;font-weight:700;color:var(--success);margin-bottom:3px;}
+.msg-r-texto{font-size:13px;line-height:1.5;}
+
+/* ADMIN */
+.tab-bar{display:flex;background:var(--warm-gray);border-radius:var(--radius-sm);padding:4px;margin-bottom:18px;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab-btn{flex-shrink:0;padding:8px 13px;background:none;border:none;border-radius:7px;font-size:13px;font-weight:600;color:var(--text-muted);cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.tab-btn.active{background:white;color:var(--brand);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+.admin-row{background:white;border-radius:var(--radius-sm);padding:13px 15px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.admin-row-info{flex:1;}
+.admin-row-info .name{font-weight:700;font-size:13px;}
+.admin-row-info .sub{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.admin-actions{display:flex;gap:6px;flex-wrap:wrap;}
+.btn-sm{padding:6px 12px;border:none;border-radius:8px;font-size:12px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.btn-sm.ok{background:#E8F9EF;color:var(--success);}
+.btn-sm.no{background:#FEE8E8;color:var(--danger);}
+.btn-sm.blue{background:#E8F0FE;color:var(--info);}
+.btn-sm.orange{background:#FEF3E8;color:var(--brand);}
+.btn-sm:active{opacity:.7;}
+.admin-pedido-card{background:white;border-radius:var(--radius);padding:15px;margin-bottom:10px;box-shadow:var(--shadow);}
+.apcard-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.apcard-bot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;}
+.filter-bar{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.filter-bar::-webkit-scrollbar{display:none;}
+.filter-chip{flex-shrink:0;padding:7px 14px;background:white;border:2px solid var(--warm-gray);border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
+.filter-chip.active{background:var(--brand);border-color:var(--brand);color:white;}
+
+/* PERFIL */
+.profile-top{background:var(--brand);color:white;padding:40px 20px 30px;text-align:center;}
+.profile-avatar{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 12px;}
+.profile-name{font-family:'Fraunces',serif;font-size:21px;font-weight:900;}
+.profile-sub{opacity:.8;font-size:13px;margin-top:3px;}
+.profile-role-badge{display:inline-block;background:rgba(255,255,255,.2);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-top:7px;}
+.profile-body{padding:20px;}
+.info-card{background:white;border-radius:var(--radius);overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow);}
+.info-row{padding:13px 17px;display:flex;align-items:center;gap:13px;border-bottom:1px solid var(--warm-gray);}
+.info-row:last-child{border-bottom:none;}
+.i-icon{font-size:18px;width:28px;text-align:center;}
+.i-label{font-size:11px;color:var(--text-muted);}
+.i-value{font-weight:600;font-size:14px;margin-top:1px;}
+.btn-logout{width:100%;padding:15px;background:#FEE8E8;color:var(--danger);border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:white;border-radius:28px 28px 0 0;padding:8px 22px 40px;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;animation:slideUp .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:44px;height:4px;background:var(--warm-gray);border-radius:2px;margin:12px auto 18px;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.modal-head h3{font-family:'Fraunces',serif;font-size:20px;}
+.modal-close{background:var(--warm-gray);border:none;width:30px;height:30px;border-radius:50%;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.item-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--warm-gray);font-size:13px;}
+.item-row:last-child{border-bottom:none;}
+.status-steps{display:flex;justify-content:space-between;margin:16px 0;}
+.step{flex:1;text-align:center;position:relative;}
+.step::after{content:'';position:absolute;top:13px;left:50%;right:-50%;height:2px;background:var(--warm-gray);z-index:0;}
+.step:last-child::after{display:none;}
+.step-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--warm-gray);background:white;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:11px;position:relative;z-index:1;}
+.step-dot.done{background:var(--success);border-color:var(--success);color:white;}
+.step-dot.cur{background:var(--brand);border-color:var(--brand);color:white;}
+.step-lbl{font-size:9px;color:var(--text-muted);font-weight:600;}
+.form-stack{display:flex;flex-direction:column;gap:13px;margin-top:4px;}
+.search-input{width:100%;padding:11px 15px;border:2px solid var(--warm-gray);border-radius:var(--radius-sm);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:14px;}
+.search-input:focus{border-color:var(--brand);}
+
+/* UTILS */
+.loader{text-align:center;padding:40px;color:var(--text-muted);}
+.spin{display:inline-block;width:30px;height:30px;border:3px solid var(--warm-gray);border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:50px 20px;color:var(--text-muted);}
+.empty .ei{font-size:52px;margin-bottom:10px;}
+.empty h4{font-family:'Fraunces',serif;font-size:17px;color:var(--text);margin-bottom:5px;}
+.empty p{font-size:13px;}
+#toast{position:fixed;bottom:calc(var(--nav-h) + 16px);left:50%;transform:translateX(-50%) translateY(16px);background:var(--text);color:white;padding:11px 20px;border-radius:24px;font-size:14px;font-weight:600;opacity:0;transition:all .3s;z-index:999;white-space:nowrap;max-width:calc(100vw - 48px);text-align:center;pointer-events:none;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.ok{background:var(--success);}
+#toast.err{background:var(--danger);}
+.mb-16{margin-bottom:16px;}
+/* MÉTODOS DE PAGO */
+.pago-titulo{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.pago-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.pago-opt{border:2px solid var(--warm-gray);background:white;border-radius:var(--radius-sm);padding:12px 10px;cursor:pointer;display:flex;align-items:center;gap:9px;transition:all .15s;}
+.pago-opt:active{transform:scale(.96);}
+.pago-opt.selected{border-color:var(--brand);background:#FEF0E8;}
+.pago-opt .p-icon{font-size:22px;flex-shrink:0;}
+.pago-opt .p-name{font-size:13px;font-weight:700;display:block;}
+.pago-opt .p-sub{font-size:11px;color:var(--text-muted);display:block;margin-top:1px;}
+.pago-opt.selected .p-name{color:var(--brand);}
+.pago-aviso{background:#FEF3E8;border:1px solid rgba(200,73,10,.25);border-radius:var(--radius-sm);padding:10px 13px;font-size:12px;color:var(--brand-dark);margin-bottom:12px;line-height:1.5;display:none;}
+.pago-aviso.show{display:block;}
+.metodo-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.metodo-badge.saldo{background:#E8F9EF;color:var(--success);}
+.metodo-badge.efectivo{background:#FEF3E8;color:var(--brand);}
+.metodo-badge.tarjeta{background:#E8F0FE;color:var(--info);}
+.metodo-badge.transferencia{background:#F3E8FE;color:#7C3AED;}
+.pago-pend-tag{background:#FEF3E8;color:var(--brand);font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;display:inline-block;}
+/* STATS ADMIN HOME */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.stat-card{background:white;border-radius:var(--radius);padding:16px 14px;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s;border-left:4px solid transparent;}
+.stat-card:active{transform:scale(.96);}
+.stat-card.orange{border-left-color:var(--brand);}
+.stat-card.blue{border-left-color:var(--info);}
+.stat-card.green{border-left-color:var(--success);}
+.stat-card.brand{border-left-color:var(--amber);}
+.stat-num{font-family:'Fraunces',serif;font-size:28px;font-weight:900;color:var(--text);}
+.stat-lbl{font-size:12px;color:var(--text-muted);margin-top:2px;}
+.alerta-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;transition:transform .15s;}
+.alerta-chip:active{transform:scale(.96);}
+.alerta-chip.warn{background:#FEF3E8;color:var(--brand);}
+.alerta-chip.msg{background:#E8F0FE;color:var(--info);}
+.alerta-chip.rec{background:#E8F9EF;color:var(--success);}
+/* Pedidos recientes admin */
+.mini-pedido{background:white;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.04);cursor:pointer;}
+.mini-pedido:active{background:var(--warm-gray);}
+.mini-info{flex:1;}
+.mini-info .m-top{display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+.mini-info .m-num{font-weight:700;font-size:13px;}
+.mini-info .m-user{font-size:12px;color:var(--text-muted);}
+.mini-info .m-date{font-size:11px;color:var(--text-muted);}
+.mini-right{text-align:right;}
+.mini-right .m-total{font-weight:700;font-size:14px;color:var(--brand);}
+.mini-right .m-metodo{font-size:11px;color:var(--text-muted);margin-top:2px;}
+</style>
+</head>
+<body>
+
+<!-- ===== AUTH ===== -->
+<div id="auth-screen">
+  <div class="auth-logo">
+    <div class="icon">☕</div>
+    <h1>ITSCO Cafetería</h1>
+    <p>Tu cafetería digital</p>
+  </div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="authTab('login')">Iniciar Sesión</button>
+      <button class="auth-tab" id="tab-register" onclick="authTab('register')">Registrarse</button>
+    </div>
+    <!-- LOGIN -->
+    <div id="form-login" class="auth-form">
+      <div class="form-group">
+        <label>Correo institucional</label>
+        <input type="email" id="l-email" placeholder="usuario@itsco.edu.mx" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn-primary" id="btn-login" onclick="doLogin()">Entrar →</button>
+      <p class="hint">Demo: admin@itsco.edu.mx / password</p>
+    </div>
+    <!-- REGISTER -->
+    <div id="form-register" class="auth-form hidden">
+      <div class="form-group"><label>Nombre completo</label><input type="text" id="r-nombre" placeholder="Tu nombre completo"></div>
+      <div class="form-group"><label>Correo institucional</label><input type="email" id="r-email" placeholder="usuario@itsco.edu.mx"></div>
+      <div class="form-group"><label>Número de control</label><input type="text" id="r-control" placeholder="20210001"></div>
+      <div class="form-group"><label>Soy</label>
+        <select id="r-rol"><option value="alumno">Alumno</option><option value="maestro">Maestro</option></select>
+      </div>
+      <div class="form-group"><label>Contraseña</label><input type="password" id="r-pass" placeholder="Mínimo 6 caracteres"></div>
+      <button class="btn-primary" id="btn-reg" onclick="doRegister()">Crear cuenta →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+  <div class="top-bar">
+    <h2 id="page-title">☕ Inicio</h2>
+    <div class="top-bar-right">
+      <div class="saldo-badge">$<span id="saldo-top">0.00</span></div>
+      <button class="avatar-btn" onclick="navTo('perfil')">👤</button>
+    </div>
+  </div>
+
+  <div class="pages">
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="page-content">
+        <div class="hero-card">
+          <h3>¡Hola, <span id="user-first">amigo</span>! 👋</h3>
+          <p>¿Qué se te antoja hoy?</p>
+          <div class="hero-saldo">
+            <div class="label">Tu saldo ITSCO</div>
+            <div class="amount">$<span id="hero-saldo">0.00</span></div>
+          </div>
+        </div>
+        <!-- Stats solo admin -->
+        <div id="admin-stats-row" style="display:none;margin-bottom:20px">
+          <div class="stats-grid">
+            <div class="stat-card orange" onclick="navTo('admin')">
+              <div class="stat-num" id="stat-pendientes">0</div>
+              <div class="stat-lbl">⏳ Pendientes</div>
+            </div>
+            <div class="stat-card blue" onclick="navTo('admin')">
+              <div class="stat-num" id="stat-preparando">0</div>
+              <div class="stat-lbl">👨‍🍳 Preparando</div>
+            </div>
+            <div class="stat-card green" onclick="navTo('admin')">
+              <div class="stat-num" id="stat-hoy">0</div>
+              <div class="stat-lbl">📋 Pedidos hoy</div>
+            </div>
+            <div class="stat-card brand" onclick="navTo('admin')">
+              <div class="stat-num" id="stat-ventas">$0</div>
+              <div class="stat-lbl">💰 Ventas hoy</div>
+            </div>
+          </div>
+          <div id="alertas-row" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div>
+        </div>
+        <div class="quick-actions" id="quick-actions"></div>
+        <div class="section-title" id="activity-title">Movimientos recientes</div>
+        <div id="activity-list" class="activity-list"><div class="loader"><div class="spin"></div></div></div>
+        <!-- Pedidos recientes solo admin -->
+        <div id="admin-recientes-section" style="display:none">
+          <div class="section-title" style="margin-top:20px">Últimos pedidos</div>
+          <div id="admin-pedidos-recientes"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENU -->
+    <div class="page" id="page-menu">
+      <div class="page-content">
+        <div class="cat-scroll" id="cat-scroll"><div class="cat-chip active" onclick="filterCat(this,'all')">🍽️ Todo</div></div>
+        <div class="menu-grid" id="menu-grid"><div class="loader" style="grid-column:1/-1"><div class="spin"></div></div></div>
+      </div>
+    </div>
+
+    <!-- CARRITO -->
+    <div class="page" id="page-carrito">
+      <div class="page-content" id="cart-content"></div>
+    </div>
+
+    <!-- PEDIDOS (usuario) -->
+    <div class="page" id="page-pedidos">
+      <div class="page-content">
+        <div id="pedidos-list"><div class="loader"><div class="spin"></div></div></div>
+      </div>
+    </div>
+
+    <!-- SALDO (solo usuarios) -->
+    <div class="page" id="page-saldo">
+      <div class="page-content">
+        <div class="saldo-hero">
+          <div class="lbl">Saldo disponible</div>
+          <div class="amt">$<span id="saldo-page">0.00</span></div>
+        </div>
+        <div class="section-title">Solicitar recarga</div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px">Selecciona el monto. El admin aprobará tu solicitud.</p>
+        <div class="montos-grid">
+          <div class="monto-chip" onclick="selMonto(this,50)">$50</div>
+          <div class="monto-chip" onclick="selMonto(this,100)">$100</div>
+          <div class="monto-chip" onclick="selMonto(this,150)">$150</div>
+          <div class="monto-chip" onclick="selMonto(this,200)">$200</div>
+          <div class="monto-chip" onclick="selMonto(this,300)">$300</div>
+          <div class="monto-chip" onclick="selMonto(this,500)">$500</div>
+        </div>
+        <button class="btn-primary mb-16" onclick="solicitarRecarga()">Enviar solicitud</button>
+        <div class="section-title">Historial de solicitudes</div>
+        <div id="recargas-list"><div class="loader"><div class="spin"></div></div></div>
+      </div>
+    </div>
+
+    <!-- AYUDA (solo usuarios) -->
+    <div class="page" id="page-ayuda">
+      <div class="page-content">
+        <div class="help-form">
+          <h3>💬 Enviar mensaje al admin</h3>
+          <div class="form-stack">
+            <div class="form-group"><label>Asunto</label><input type="text" id="msg-asunto" placeholder="¿En qué te ayudamos?"></div>
+            <div class="form-group"><label>Mensaje</label><textarea class="notes" id="msg-texto" rows="4" placeholder="Describe tu duda o problema..."></textarea></div>
+            <button class="btn-primary" onclick="sendMsg()">Enviar mensaje</button>
+          </div>
+        </div>
+        <div class="section-title">Mis mensajes</div>
+        <div id="mensajes-list"><div class="loader"><div class="spin"></div></div></div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="page" id="page-admin">
+      <div class="page-content">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="adminTab(this,'ap-pedidos')">📋 Pedidos</button>
+          <button class="tab-btn" onclick="adminTab(this,'ap-recargas')">💳 Recargas</button>
+          <button class="tab-btn" onclick="adminTab(this,'ap-menu')">🍽️ Menú</button>
+          <button class="tab-btn" onclick="adminTab(this,'ap-mensajes')">💬 Mensajes</button>
+          <button class="tab-btn" onclick="adminTab(this,'ap-usuarios')">👥 Usuarios</button>
+        </div>
+
+        <div class="tab-pane active" id="ap-pedidos">
+          <div class="filter-bar">
+            <div class="filter-chip active" onclick="filterAP(this,'')">Todos</div>
+            <div class="filter-chip" onclick="filterAP(this,'pendiente')">Pendientes</div>
+            <div class="filter-chip" onclick="filterAP(this,'preparando')">Preparando</div>
+            <div class="filter-chip" onclick="filterAP(this,'listo')">Listos</div>
+          </div>
+          <div id="ap-pedidos-list"><div class="loader"><div class="spin"></div></div></div>
+        </div>
+
+        <div class="tab-pane" id="ap-recargas">
+          <div id="ap-recargas-list"><div class="loader"><div class="spin"></div></div></div>
+        </div>
+
+        <div class="tab-pane" id="ap-menu">
+          <button class="btn-primary mb-16" onclick="openAddProd()">+ Agregar producto</button>
+          <div id="ap-menu-list"><div class="loader"><div class="spin"></div></div></div>
+        </div>
+
+        <div class="tab-pane" id="ap-mensajes">
+          <div id="ap-mensajes-list"><div class="loader"><div class="spin"></div></div></div>
+        </div>
+
+        <div class="tab-pane" id="ap-usuarios">
+          <input type="text" class="search-input" id="user-search" placeholder="🔍 Buscar por nombre o control..." oninput="searchUsers()">
+          <div id="ap-usuarios-list"><div class="loader"><div class="spin"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFIL -->
+    <div class="page" id="page-perfil">
+      <div class="profile-top">
+        <div class="profile-avatar">👤</div>
+        <div class="profile-name" id="prof-nombre">-</div>
+        <div class="profile-sub" id="prof-email">-</div>
+        <div class="profile-role-badge" id="prof-rol">-</div>
+      </div>
+      <div class="profile-body">
+        <div class="info-card">
+          <div class="info-row"><span class="i-icon">🎓</span><div><div class="i-label">Número de Control</div><div class="i-value" id="prof-control">-</div></div></div>
+          <div class="info-row"><span class="i-icon">💳</span><div><div class="i-label">Saldo ITSCO</div><div class="i-value" id="prof-saldo">$0.00</div></div></div>
+        </div>
+        <button class="btn-logout" onclick="doLogout()">🚪 Cerrar Sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV (se genera según rol) -->
+  <nav class="bottom-nav" id="bottom-nav"></nav>
+</div>
+
+<!-- MODAL PRODUCTO -->
+<div class="modal-overlay" id="mod-product">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <h3 id="mp-title">Producto</h3>
+      <button class="modal-close" onclick="closeMod('mod-product')">×</button>
+    </div>
+    <p id="mp-desc" style="font-size:13px;color:var(--text-muted);margin:8px 0 18px"></p>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px">
+      <span style="font-family:'Fraunces',serif;font-size:30px;font-weight:900;color:var(--brand)" id="mp-price">$0</span>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="mpQty(-1)">−</button>
+        <span class="qty-num" id="mp-qty">1</span>
+        <button class="qty-btn" onclick="mpQty(1)">+</button>
+      </div>
+    </div>
+    <button class="btn-order" onclick="mpAddCart()">🛒 Agregar al carrito</button>
+  </div>
+</div>
+
+<!-- MODAL PEDIDO DETALLE -->
+<div class="modal-overlay" id="mod-pedido">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <h3>Detalle del Pedido</h3>
+      <button class="modal-close" onclick="closeMod('mod-pedido')">×</button>
+    </div>
+    <div id="mod-pedido-body"></div>
+  </div>
+</div>
+
+<!-- MODAL RESPONDER MENSAJE (admin) -->
+<div class="modal-overlay" id="mod-responder">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <h3>Responder</h3>
+      <button class="modal-close" onclick="closeMod('mod-responder')">×</button>
+    </div>
+    <p id="mod-msg-original" style="background:var(--warm-gray);padding:12px;border-radius:var(--radius-sm);font-size:13px;margin-bottom:16px;line-height:1.5"></p>
+    <div class="form-group mb-16"><label>Respuesta</label><textarea class="notes" id="admin-resp" rows="4" placeholder="Escribe tu respuesta..."></textarea></div>
+    <button class="btn-primary" onclick="enviarResp()">Enviar respuesta</button>
+  </div>
+</div>
+
+<!-- MODAL AGREGAR/EDITAR PRODUCTO -->
+<div class="modal-overlay" id="mod-addprod">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <h3 id="addprod-title">Agregar producto</h3>
+      <button class="modal-close" onclick="closeMod('mod-addprod')">×</button>
+    </div>
+    <input type="hidden" id="prod-id">
+    <div class="form-stack">
+      <div class="form-group"><label>Nombre</label><input type="text" id="prod-nombre" placeholder="Nombre del producto"></div>
+      <div class="form-group"><label>Descripción</label><input type="text" id="prod-desc" placeholder="Descripción breve"></div>
+      <div class="form-group"><label>Precio ($)</label><input type="number" id="prod-precio" placeholder="0.00" step="0.5" min="0"></div>
+      <div class="form-group"><label>Categoría</label><select id="prod-cat"></select></div>
+      <button class="btn-primary" onclick="saveProd()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ==============================================
+// ESTADO
+// ==============================================
+const API = './api';
+let user = null, token = null;
+let cart = [];           // {menu_id, nombre, precio, cantidad}
+let cartPago = 'saldo'; // método de pago seleccionado
+let menuItems = [];
+let cats = [];
+let selMonto_ = null;
+let curModalProd = null;
+let curMsgId = null;
+let apFilter = '';
+let userSearchTimer = null;
+
+// ==============================================
+// BOOT
+// ==============================================
+window.addEventListener('DOMContentLoaded', () => {
+  const t = localStorage.getItem('tk');
+  const u = localStorage.getItem('usr');
+  if (t && u) { token = t; user = JSON.parse(u); bootApp(); }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+});
+
+// ==============================================
+// AUTH
+// ==============================================
+function authTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('tab-register').classList.toggle('active', tab==='register');
+  document.getElementById('form-login').classList.toggle('hidden', tab!=='login');
+  document.getElementById('form-register').classList.toggle('hidden', tab!=='register');
+}
+
+async function doLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  if (!email || !pass) return toast('Completa todos los campos','err');
+  const btn = document.getElementById('btn-login');
+  btn.disabled = true; btn.textContent = 'Entrando...';
+  try {
+    const r = await post('auth.php?action=login', {email, password:pass});
+    token = r.token; user = r.user;
+    localStorage.setItem('tk', token);
+    localStorage.setItem('usr', JSON.stringify(user));
+    bootApp();
+  } catch(e) { toast(e.message||'Error al iniciar sesión','err'); }
+  finally { btn.disabled=false; btn.textContent='Entrar →'; }
+}
+
+async function doRegister() {
+  const d = {
+    nombre: document.getElementById('r-nombre').value.trim(),
+    email:  document.getElementById('r-email').value.trim(),
+    numero_control: document.getElementById('r-control').value.trim(),
+    rol:    document.getElementById('r-rol').value,
+    password: document.getElementById('r-pass').value
+  };
+  for (const k in d) if (!d[k]) return toast('Completa todos los campos','err');
+  const btn = document.getElementById('btn-reg');
+  btn.disabled=true; btn.textContent='Registrando...';
+  try {
+    await post('auth.php?action=register', d);
+    toast('¡Cuenta creada! Ahora inicia sesión','ok');
+    authTab('login');
+  } catch(e) { toast(e.message||'Error','err'); }
+  finally { btn.disabled=false; btn.textContent='Crear cuenta →'; }
+}
+
+function doLogout() {
+  localStorage.removeItem('tk'); localStorage.removeItem('usr');
+  token=null; user=null; cart=[];
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('auth-screen').style.display='flex';
+}
+
+// ==============================================
+// BOOT APP
+// ==============================================
+function bootApp() {
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app').classList.add('visible');
+  buildNav();
+  buildQuickActions();
+  updateUI();
+  navTo('home');
+}
+
+function buildNav() {
+  const isAdmin = user.rol === 'admin';
+  const nav = document.getElementById('bottom-nav');
+  if (isAdmin) {
+    nav.innerHTML = `
+      <button class="nav-item" id="nav-home" onclick="navTo('home')"><span class="nav-icon">🏠</span><span class="nav-label">Inicio</span></button>
+      <button class="nav-item" id="nav-admin" onclick="navTo('admin')"><span class="nav-icon">⚙️</span><span class="nav-label">Admin</span></button>
+      <button class="nav-item" id="nav-pedidos" onclick="navTo('pedidos')"><span class="nav-icon">📋</span><span class="nav-label">Pedidos</span></button>
+      <button class="nav-item" id="nav-perfil" onclick="navTo('perfil')"><span class="nav-icon">👤</span><span class="nav-label">Perfil</span></button>
+    `;
+  } else {
+    nav.innerHTML = `
+      <button class="nav-item" id="nav-home" onclick="navTo('home')"><span class="nav-icon">🏠</span><span class="nav-label">Inicio</span></button>
+      <button class="nav-item" id="nav-menu" onclick="navTo('menu')"><span class="nav-icon">🍽️</span><span class="nav-label">Menú</span></button>
+      <button class="nav-item" id="nav-carrito" onclick="navTo('carrito')"><span class="nav-icon">🛒</span><span class="nav-label">Carrito</span><span class="nav-badge hidden" id="cart-badge">0</span></button>
+      <button class="nav-item" id="nav-pedidos" onclick="navTo('pedidos')"><span class="nav-icon">📋</span><span class="nav-label">Pedidos</span></button>
+      <button class="nav-item" id="nav-saldo" onclick="navTo('saldo')"><span class="nav-icon">💳</span><span class="nav-label">Saldo</span></button>
+    `;
+  }
+}
+
+function buildQuickActions() {
+  const el = document.getElementById('quick-actions');
+  // Ocultar saldo hero para admin (no tiene saldo personal relevante)
+  const heroSaldo = document.querySelector('.hero-saldo');
+  if (user.rol === 'admin' && heroSaldo) heroSaldo.style.display = 'none';
+  document.querySelector('.hero-card p').textContent = user.rol === 'admin' ? 'Panel de administración' : '¿Qué se te antoja hoy?';
+
+  if (user.rol === 'admin') {
+    el.innerHTML = `
+      <div class="quick-card" onclick="navTo('admin')"><div class="qc-icon">📋</div><div class="qc-label">Ver Pedidos</div><div class="qc-sub">Gestionar órdenes</div></div>
+      <div class="quick-card" onclick="navTo('admin');setTimeout(()=>adminTab(document.querySelectorAll('.tab-btn')[1],'ap-recargas'),100)"><div class="qc-icon">💳</div><div class="qc-label">Recargas</div><div class="qc-sub">Aprobar solicitudes</div></div>
+      <div class="quick-card" onclick="navTo('admin');setTimeout(()=>adminTab(document.querySelectorAll('.tab-btn')[2],'ap-menu'),100)"><div class="qc-icon">🍽️</div><div class="qc-label">Editar Menú</div><div class="qc-sub">Productos</div></div>
+      <div class="quick-card" onclick="navTo('admin');setTimeout(()=>adminTab(document.querySelectorAll('.tab-btn')[3],'ap-mensajes'),100)"><div class="qc-icon">💬</div><div class="qc-label">Mensajes</div><div class="qc-sub">Ayuda a usuarios</div></div>
+    `;
+  } else {
+    el.innerHTML = `
+      <div class="quick-card" onclick="navTo('menu')"><div class="qc-icon">🍽️</div><div class="qc-label">Ver Menú</div><div class="qc-sub">¿Qué hay hoy?</div></div>
+      <div class="quick-card" onclick="navTo('saldo')"><div class="qc-icon">💳</div><div class="qc-label">Recargar</div><div class="qc-sub">Solicitar saldo</div></div>
+      <div class="quick-card" onclick="navTo('pedidos')"><div class="qc-icon">📋</div><div class="qc-label">Mis Pedidos</div><div class="qc-sub">Ver historial</div></div>
+      <div class="quick-card" onclick="navTo('ayuda')"><div class="qc-icon">💬</div><div class="qc-label">Ayuda</div><div class="qc-sub">Contactar admin</div></div>
+    `;
+  }
+}
+
+function updateUI() {
+  const s = parseFloat(user.saldo||0).toFixed(2);
+  document.getElementById('saldo-top').textContent = s;
+  document.getElementById('hero-saldo').textContent = s;
+  const spEl = document.getElementById('saldo-page');
+  if (spEl) spEl.textContent = s;
+  document.getElementById('user-first').textContent = user.nombre.split(' ')[0];
+  document.getElementById('prof-nombre').textContent = user.nombre;
+  document.getElementById('prof-email').textContent = user.email;
+  document.getElementById('prof-rol').textContent = user.rol.charAt(0).toUpperCase()+user.rol.slice(1);
+  document.getElementById('prof-control').textContent = user.numero_control;
+  document.getElementById('prof-saldo').textContent = '$'+s;
+}
+
+// ==============================================
+// NAVEGACIÓN
+// ==============================================
+const PAGE_TITLES = {home:'☕ Inicio',menu:'🍽️ Menú del Día',carrito:'🛒 Mi Carrito',pedidos:'📋 Mis Pedidos',saldo:'💳 Mi Saldo',ayuda:'💬 Ayuda',admin:'⚙️ Administración',perfil:'👤 Mi Perfil'};
+
+function navTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-'+page);
+  if (pg) pg.classList.add('active');
+  const nv = document.getElementById('nav-'+page);
+  if (nv) nv.classList.add('active');
+  document.getElementById('page-title').textContent = PAGE_TITLES[page]||'ITSCO';
+  onPageLoad(page);
+}
+
+function onPageLoad(p) {
+  if (p==='home')    loadActivity();
+  if (p==='menu')    loadMenu();
+  if (p==='carrito') renderCart();
+  if (p==='pedidos') loadPedidos();
+  if (p==='saldo')   { updateUI(); loadRecargas(); }
+  if (p==='ayuda')   loadMensajes();
+  if (p==='admin')   { loadAPPedidos(''); }
+}
+
+// ==============================================
+// HOME
+// ==============================================
+async function loadActivity() {
+  if (user.rol === 'admin') {
+    loadActivityAdmin();
+  } else {
+    loadActivityUser();
+  }
+}
+
+async function loadActivityUser() {
+  const el = document.getElementById('activity-list');
+  el.innerHTML = '<div class="loader"><div class="spin"></div></div>';
+  document.getElementById('activity-title').textContent = 'Movimientos recientes';
+  try {
+    const d = await get('saldo.php?action=movimientos');
+    if (!d.movimientos.length) {
+      el.innerHTML='<div class="empty"><div class="ei">📭</div><h4>Sin movimientos</h4><p>Tus transacciones aparecerán aquí</p></div>';
+      return;
+    }
+    const icons = {compra:'🛒',recarga:'💚',devolucion:'↩️'};
+    el.innerHTML = d.movimientos.slice(0,6).map(m => {
+      const pos = m.tipo !== 'compra';
+      return `<div class="activity-item">
+        <div class="act-icon ${m.tipo}">${icons[m.tipo]||'💰'}</div>
+        <div class="act-info"><div class="title">${esc(m.descripcion||m.tipo)}</div><div class="date">${fmtDate(m.created_at)}</div></div>
+        <div class="act-amount ${pos?'pos':'neg'}">${pos?'+':'-'}$${parseFloat(m.monto).toFixed(2)}</div>
+      </div>`;
+    }).join('');
+  } catch(e) { el.innerHTML='<div class="empty"><p>Error al cargar</p></div>'; }
+}
+
+async function loadActivityAdmin() {
+  // Mostrar secciones de admin
+  document.getElementById('admin-stats-row').style.display = 'block';
+  document.getElementById('admin-recientes-section').style.display = 'block';
+  document.getElementById('activity-title').textContent = 'Movimientos de saldo';
+
+  const el = document.getElementById('activity-list');
+  el.innerHTML = '<div class="loader"><div class="spin"></div></div>';
+
+  try {
+    const d = await get('saldo.php?action=resumen_admin');
+    const s = d.stats;
+
+    // Stats cards
+    document.getElementById('stat-pendientes').textContent = s.pedidos_pendientes;
+    document.getElementById('stat-preparando').textContent = s.pedidos_preparando;
+    document.getElementById('stat-hoy').textContent = s.pedidos_hoy;
+    document.getElementById('stat-ventas').textContent = '$' + parseFloat(s.ventas_hoy).toFixed(0);
+
+    // Alertas
+    const alertas = [];
+    if (s.pedidos_pendientes > 0)  alertas.push(`<div class="alerta-chip warn" onclick="navTo('admin')">⏳ ${s.pedidos_pendientes} pedido${s.pedidos_pendientes>1?'s':''} pendiente${s.pedidos_pendientes>1?'s':''}</div>`);
+    if (s.recargas_pendientes > 0) alertas.push(`<div class="alerta-chip rec" onclick="navTo('admin');setTimeout(()=>adminTab(document.querySelectorAll('.tab-btn')[1],'ap-recargas'),100)">💳 ${s.recargas_pendientes} recarga${s.recargas_pendientes>1?'s':''} por aprobar</div>`);
+    if (s.mensajes_sin_resp > 0)   alertas.push(`<div class="alerta-chip msg" onclick="navTo('admin');setTimeout(()=>adminTab(document.querySelectorAll('.tab-btn')[3],'ap-mensajes'),100)">💬 ${s.mensajes_sin_resp} mensaje${s.mensajes_sin_resp>1?'s':''} sin responder</div>`);
+    document.getElementById('alertas-row').innerHTML = alertas.join('');
+
+    // Movimientos de saldo globales
+    if (!d.movimientos.length) {
+      el.innerHTML = '<div class="empty"><div class="ei">📭</div><h4>Sin movimientos aún</h4></div>';
+    } else {
+      const icons = {compra:'🛒',recarga:'💚',devolucion:'↩️'};
+      el.innerHTML = d.movimientos.map(m => {
+        const pos = m.tipo !== 'compra';
+        return `<div class="activity-item">
+          <div class="act-icon ${m.tipo}">${icons[m.tipo]||'💰'}</div>
+          <div class="act-info">
+            <div class="title">${esc(m.usuario_nombre||'')} — ${esc(m.descripcion||m.tipo)}</div>
+            <div class="date">${fmtDate(m.created_at)}</div>
+          </div>
+          <div class="act-amount ${pos?'pos':'neg'}">${pos?'+':'-'}$${parseFloat(m.monto).toFixed(2)}</div>
+        </div>`;
+      }).join('');
+    }
+
+    // Últimos pedidos
+    const pr = document.getElementById('admin-pedidos-recientes');
+    if (!d.pedidos_recientes.length) {
+      pr.innerHTML = '<div class="empty"><p>Sin pedidos aún hoy</p></div>';
+    } else {
+      pr.innerHTML = d.pedidos_recientes.map(p => `
+        <div class="mini-pedido" onclick="viewPedido(${p.id})">
+          <div class="mini-info">
+            <div class="m-top">
+              <span class="m-num">#${p.id}</span>
+              <span class="status-badge ${p.estado}" style="font-size:10px;padding:3px 8px">${estadoLbl(p.estado)}</span>
+              ${p.pago_estado==='pendiente_pago'?`<span class="pago-pend-tag" style="font-size:10px;padding:2px 7px">⏳ Pago pend.</span>`:''}
+            </div>
+            <div class="m-user">${esc(p.usuario_nombre)} · ${p.usuario_rol}</div>
+            <div class="m-date">${fmtDate(p.created_at)}</div>
+          </div>
+          <div class="mini-right">
+            <div class="m-total">$${parseFloat(p.total).toFixed(2)}</div>
+            <div class="m-metodo">${metodoPagoLbl(p.metodo_pago)}</div>
+          </div>
+        </div>`).join('');
+    }
+
+  } catch(e) {
+    el.innerHTML = '<div class="empty"><p>Error al cargar resumen</p></div>';
+  }
+}
+
+// ==============================================
+// MENÚ
+// ==============================================
+async function loadMenu() {
+  const grid = document.getElementById('menu-grid');
+  grid.innerHTML='<div class="loader" style="grid-column:1/-1"><div class="spin"></div></div>';
+  try {
+    const [md, cd] = await Promise.all([get('menu.php?action=list'), get('menu.php?action=categorias')]);
+    menuItems = md.items;
+    cats = cd.categorias;
+    // Build cat chips
+    const cs = document.getElementById('cat-scroll');
+    cs.innerHTML = '<div class="cat-chip active" onclick="filterCat(this,\'all\')">🍽️ Todo</div>'
+      + cats.map(c=>`<div class="cat-chip" onclick="filterCat(this,'${c.id}')">${c.icono} ${c.nombre}</div>`).join('');
+    renderGrid(menuItems);
+  } catch(e) { grid.innerHTML='<div class="empty" style="grid-column:1/-1"><p>Error al cargar el menú</p></div>'; }
+}
+
+function filterCat(el, catId) {
+  document.querySelectorAll('#cat-scroll .cat-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = catId==='all' ? menuItems : menuItems.filter(i=>String(i.categoria_id)===String(catId));
+  renderGrid(filtered);
+}
+
+const CAT_EMOJI = {'Desayunos':'🌅','Comidas':'🍽️','Bebidas':'☕','Snacks':'🌮','Postres':'🍰'};
+
+function renderGrid(items) {
+  const grid = document.getElementById('menu-grid');
+  if (!items.length) { grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="ei">🍽️</div><h4>Sin productos aquí</h4></div>'; return; }
+  grid.innerHTML = items.map((item,i) => {
+    const emoji = CAT_EMOJI[item.categoria_nombre]||'🍴';
+    // Store item in array to reference safely
+    return `<div class="menu-card" onclick="openProdModal(${i})">
+      <div class="menu-card-img">${emoji}</div>
+      <div class="menu-card-body">
+        <h4>${esc(item.nombre)}</h4>
+        <p>${esc(item.descripcion||'')}</p>
+        <div class="menu-card-footer">
+          <span class="menu-price">$${parseFloat(item.precio).toFixed(2)}</span>
+          <button class="btn-add" onclick="event.stopPropagation();quickAdd(${i})">+</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  // Store reference for onclick
+  window._menuRendered = items;
+}
+
+function quickAdd(idx) {
+  const item = window._menuRendered[idx];
+  addToCart(item.id, item.nombre, item.precio);
+}
+
+// ==============================================
+// PRODUCTO MODAL
+// ==============================================
+function openProdModal(idx) {
+  const item = window._menuRendered[idx];
+  curModalProd = item;
+  document.getElementById('mp-title').textContent = item.nombre;
+  document.getElementById('mp-desc').textContent = item.descripcion||'';
+  document.getElementById('mp-price').textContent = '$'+parseFloat(item.precio).toFixed(2);
+  document.getElementById('mp-qty').textContent = '1';
+  document.getElementById('mod-product').classList.add('open');
+}
+
+function mpQty(d) {
+  const el = document.getElementById('mp-qty');
+  el.textContent = Math.max(1, parseInt(el.textContent)+d);
+}
+
+function mpAddCart() {
+  const qty = parseInt(document.getElementById('mp-qty').textContent);
+  for (let i=0;i<qty;i++) addToCart(curModalProd.id, curModalProd.nombre, curModalProd.precio);
+  closeMod('mod-product');
+}
+
+// ==============================================
+// CARRITO
+// ==============================================
+function addToCart(id, nombre, precio) {
+  const ex = cart.find(i=>i.menu_id===id);
+  if (ex) ex.cantidad++;
+  else cart.push({menu_id:id, nombre, precio:parseFloat(precio), cantidad:1});
+  updateBadge();
+  toast(nombre+' agregado ✓','ok');
+}
+
+function updateBadge() {
+  const total = cart.reduce((s,i)=>s+i.cantidad,0);
+  const b = document.getElementById('cart-badge');
+  if (!b) return;
+  b.textContent = total;
+  b.classList.toggle('hidden', total===0);
+}
+
+function renderCart() {
+  const el = document.getElementById('cart-content');
+  if (!cart.length) {
+    el.innerHTML=`<div class="cart-empty"><div class="ei">🛒</div><h3>Tu carrito está vacío</h3><p>Agrega productos del menú para hacer tu pedido</p><button class="btn-primary" onclick="navTo('menu')" style="margin-top:20px;max-width:200px">Ver Menú</button></div>`;
+    return;
+  }
+  const total = cart.reduce((s,i)=>s+i.precio*i.cantidad,0);
+  const saldo = parseFloat(user.saldo||0);
+  const saldoSuf = saldo >= total;
+  el.innerHTML = cart.map(item=>`
+    <div class="cart-item">
+      <div class="cart-icon">🍴</div>
+      <div class="cart-info"><h4>${esc(item.nombre)}</h4><p>$${item.precio.toFixed(2)} c/u · $${(item.precio*item.cantidad).toFixed(2)}</p></div>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="cartQty(${item.menu_id},-1)">−</button>
+        <span class="qty-num">${item.cantidad}</span>
+        <button class="qty-btn" onclick="cartQty(${item.menu_id},1)">+</button>
+      </div>
+    </div>`).join('')
+  + `<div class="cart-sticky" style="margin-top:12px">
+      <div class="cart-total-row"><span class="lbl">Total</span><span class="amt">$${total.toFixed(2)}</span></div>
+
+      <div class="pago-titulo">Método de pago</div>
+      <div class="pago-grid">
+        <div class="pago-opt${cartPago==='saldo'?' selected':''}" onclick="selPago('saldo')">
+          <span class="p-icon">💳</span>
+          <span><span class="p-name">Saldo ITSCO</span><span class="p-sub">${saldoSuf?'Disponible: $'+saldo.toFixed(2):'Insuficiente ($'+saldo.toFixed(2)+')'}</span></span>
+        </div>
+        <div class="pago-opt${cartPago==='efectivo'?' selected':''}" onclick="selPago('efectivo')">
+          <span class="p-icon">💵</span>
+          <span><span class="p-name">Efectivo</span><span class="p-sub">Pagar al recoger</span></span>
+        </div>
+        <div class="pago-opt${cartPago==='tarjeta'?' selected':''}" onclick="selPago('tarjeta')">
+          <span class="p-icon">💳</span>
+          <span><span class="p-name">Tarjeta</span><span class="p-sub">Débito / crédito</span></span>
+        </div>
+        <div class="pago-opt${cartPago==='transferencia'?' selected':''}" onclick="selPago('transferencia')">
+          <span class="p-icon">📲</span>
+          <span><span class="p-name">Transferencia</span><span class="p-sub">SPEI / CoDi</span></span>
+        </div>
+      </div>
+
+      <div class="pago-aviso${cartPago&&cartPago!=='saldo'?' show':''}" id="pago-aviso">
+        ⚠️ Pagarás <strong>$${total.toFixed(2)}</strong> en ${cartPago==='efectivo'?'efectivo al recoger tu pedido':cartPago==='tarjeta'?'tarjeta al recoger tu pedido':'transferencia antes de recoger'}. El admin confirmará tu pago.
+      </div>
+
+      <textarea class="notes" id="order-notes" rows="2" placeholder="¿Alguna nota? (sin cebolla, extra salsa...)"></textarea>
+      <button class="btn-order" id="btn-order" onclick="hacerPedido()">✓ Confirmar pedido · $${total.toFixed(2)}</button>
+    </div>`;
+}
+
+function cartQty(id, d) {
+  const idx = cart.findIndex(i=>i.menu_id===id);
+  if (idx===-1) return;
+  cart[idx].cantidad += d;
+  if (cart[idx].cantidad<=0) cart.splice(idx,1);
+  updateBadge();
+  renderCart();
+}
+
+function selPago(metodo) {
+  cartPago = metodo;
+  // Update selected state without full re-render
+  document.querySelectorAll('.pago-opt').forEach(el => {
+    el.classList.toggle('selected', el.getAttribute('onclick').includes("'"+metodo+"'"));
+  });
+  // Update aviso
+  const aviso = document.getElementById('pago-aviso');
+  const total = cart.reduce((s,i)=>s+i.precio*i.cantidad,0);
+  if (aviso) {
+    const msgs = {
+      efectivo: `⚠️ Pagarás <strong>$${total.toFixed(2)}</strong> en efectivo al recoger tu pedido. El admin confirmará tu pago.`,
+      tarjeta:  `⚠️ Pagarás <strong>$${total.toFixed(2)}</strong> con tarjeta al recoger tu pedido. El admin confirmará tu pago.`,
+      transferencia: `⚠️ Realiza una transferencia de <strong>$${total.toFixed(2)}</strong> y preséntala al recoger. El admin confirmará tu pago.`
+    };
+    aviso.innerHTML = msgs[metodo]||'';
+    aviso.classList.toggle('show', metodo !== 'saldo');
+  }
+}
+
+async function hacerPedido() {
+  if (!cart.length) return;
+  if (!cartPago) return toast('Selecciona un método de pago','err');
+
+  // Validar saldo si eligió saldo
+  if (cartPago === 'saldo') {
+    const total = cart.reduce((s,i)=>s+i.precio*i.cantidad,0);
+    if (parseFloat(user.saldo||0) < total) {
+      toast('Saldo insuficiente para este método de pago','err');
+      return;
+    }
+  }
+
+  const btn = document.getElementById('btn-order');
+  if (btn) { btn.disabled=true; btn.textContent='Procesando...'; }
+  try {
+    const r = await post('pedidos.php?action=create', {
+      items: cart.map(i=>({menu_id:i.menu_id,cantidad:i.cantidad})),
+      metodo_pago: cartPago,
+      notas: (document.getElementById('order-notes')||{}).value||''
+    });
+    cart=[];
+    cartPago='saldo';
+    updateBadge();
+    user.saldo = r.saldo_restante;
+    localStorage.setItem('usr', JSON.stringify(user));
+    updateUI();
+    const metodosLabel = {saldo:'💳 Saldo ITSCO',efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'📲 Transferencia'};
+    toast('¡Pedido realizado! Pago: '+metodosLabel[r.metodo_pago],'ok');
+    navTo('pedidos');
+  } catch(e) {
+    toast(e.message||'Error al procesar','err');
+    if (btn) { btn.disabled=false; btn.textContent='✓ Confirmar pedido'; }
+  }
+}
+
+// ==============================================
+// PEDIDOS (usuario)
+// ==============================================
+async function loadPedidos() {
+  const el = document.getElementById('pedidos-list');
+  el.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  try {
+    const d = await get('pedidos.php?action=list');
+    if (!d.pedidos.length) { el.innerHTML='<div class="empty"><div class="ei">📋</div><h4>Sin pedidos aún</h4><p>Haz tu primer pedido desde el menú</p></div>'; return; }
+    el.innerHTML = d.pedidos.map(p=>`
+      <div class="order-card" onclick="viewPedido(${p.id})">
+        <div class="order-header">
+          <div><div class="order-num">Pedido #${p.id}</div><div class="order-date">${fmtDate(p.created_at)}</div></div>
+          <span class="status-badge ${p.estado}">${estadoLbl(p.estado)}</span>
+        </div>
+        <div style="margin:8px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span class="metodo-badge ${p.metodo_pago||'saldo'}">${metodoPagoLbl(p.metodo_pago)}</span>
+          ${p.pago_estado==='pendiente_pago'?`<span class="pago-pend-tag">⏳ Pago pendiente</span>`:''}
+        </div>
+        <div class="order-footer">
+          <span class="order-items-count">${p.total_items||'?'} producto(s)</span>
+          <span class="order-total">$${parseFloat(p.total).toFixed(2)}</span>
+        </div>
+      </div>`).join('');
+  } catch(e) { el.innerHTML='<div class="empty"><p>Error al cargar</p></div>'; }
+}
+
+async function viewPedido(id) {
+  const el = document.getElementById('mod-pedido-body');
+  el.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  document.getElementById('mod-pedido').classList.add('open');
+  try {
+    const d = await get('pedidos.php?action=detail&id='+id);
+    const p = d.pedido;
+    const steps=['pendiente','preparando','listo','entregado'];
+    const ci = steps.indexOf(p.estado);
+    el.innerHTML=`
+      <div class="status-steps">
+        ${steps.map((s,i)=>`<div class="step">
+          <div class="step-dot ${i<ci?'done':i===ci?'cur':''}">${i<ci?'✓':i+1}</div>
+          <div class="step-lbl">${estadoLbl(s).replace(/[⏳👨‍🍳✅📦❌]\s*/,'')}</div>
+        </div>`).join('')}
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <span class="metodo-badge ${p.metodo_pago||'saldo'}">${metodoPagoLbl(p.metodo_pago)}</span>
+        ${p.pago_estado==='pendiente_pago'?`<span class="pago-pend-tag">⏳ Pago pendiente</span>`:`<span style="background:#E8F9EF;color:var(--success);font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px">✅ Pagado</span>`}
+      </div>
+      <div style="margin:0 0 16px">
+        ${p.items.map(it=>`<div class="item-row"><span>${esc(it.nombre)} ×${it.cantidad}</span><span>$${parseFloat(it.subtotal).toFixed(2)}</span></div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;padding:12px 0;border-top:2px solid var(--warm-gray)">
+        <span>Total</span><span style="color:var(--brand)">$${parseFloat(p.total).toFixed(2)}</span>
+      </div>
+      ${p.notas?`<p style="font-size:12px;color:var(--text-muted);margin-top:8px">📝 ${esc(p.notas)}</p>`:''}
+      ${user.rol==='admin'?`<div style="margin-top:18px">
+        <p style="font-size:13px;font-weight:600;margin-bottom:10px">Cambiar estado:</p>
+        <div class="admin-actions">${['pendiente','preparando','listo','entregado','cancelado'].map(s=>`<button class="btn-sm ${s==='cancelado'?'no':s==='entregado'?'ok':'blue'}" onclick="updEstado(${p.id},'${s}')">${estadoLbl(s)}</button>`).join('')}</div>
+        ${p.pago_estado==='pendiente_pago'?`<div style="margin-top:12px"><button class="btn-sm ok" onclick="confirmarPago(${p.id})">✅ Confirmar pago recibido</button></div>`:''}
+      </div>`:''}
+    `;
+  } catch(e) { el.innerHTML='<p style="color:var(--danger)">Error al cargar</p>'; }
+}
+
+async function updEstado(id, estado) {
+  try {
+    await post('pedidos.php?action=update_estado',{id,estado});
+    toast('Estado actualizado','ok');
+    closeMod('mod-pedido');
+    loadPedidos();
+    if (user.rol==='admin') loadAPPedidos(apFilter);
+  } catch(e) { toast(e.message,'err'); }
+}
+
+// ==============================================
+// SALDO
+// ==============================================
+function selMonto(el, m) {
+  document.querySelectorAll('.monto-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selMonto_ = m;
+}
+
+async function solicitarRecarga() {
+  if (!selMonto_) return toast('Selecciona un monto','err');
+  try {
+    const r = await post('saldo.php?action=solicitar',{monto:selMonto_});
+    toast(r.message,'ok');
+    selMonto_=null;
+    document.querySelectorAll('.monto-chip').forEach(c=>c.classList.remove('selected'));
+    loadRecargas();
+  } catch(e) { toast(e.message,'err'); }
+}
+
+async function loadRecargas() {
+  const el = document.getElementById('recargas-list');
+  el.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  try {
+    const d = await get('saldo.php?action=mis_solicitudes');
+    if (!d.solicitudes.length) { el.innerHTML='<div class="empty"><p>Sin solicitudes aún</p></div>'; return; }
+    el.innerHTML = d.solicitudes.map(s=>`
+      <div class="recarga-row">
+        <div class="recarga-info">
+          <div class="name">$${parseFloat(s.monto).toFixed(2)}</div>
+          <div class="sub">${fmtDate(s.created_at)}${s.notas_admin?' · '+esc(s.notas_admin):''}</div>
+        </div>
+        <span class="status-badge ${s.estado}">${s.estado}</span>
+      </div>`).join('');
+  } catch(e) { el.innerHTML='<div class="empty"><p>Error</p></div>'; }
+}
+
+// ==============================================
+// MENSAJES / AYUDA
+// ==============================================
+async function sendMsg() {
+  const asunto = document.getElementById('msg-asunto').value.trim();
+  const mensaje = document.getElementById('msg-texto').value.trim();
+  if (!asunto||!mensaje) return toast('Completa todos los campos','err');
+  try {
+    await post('mensajes.php?action=create',{asunto,mensaje});
+    document.getElementById('msg-asunto').value='';
+    document.getElementById('msg-texto').value='';
+    toast('Mensaje enviado ✓','ok');
+    loadMensajes();
+  } catch(e) { toast(e.message,'err'); }
+}
+
+async function loadMensajes() {
+  const el = document.getElementById('mensajes-list');
+  el.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  try {
+    const d = await get('mensajes.php?action=list');
+    if (!d.mensajes.length) { el.innerHTML='<div class="empty"><div class="ei">📭</div><h4>Sin mensajes</h4><p>Tus mensajes al admin aparecerán aquí</p></div>'; return; }
+    el.innerHTML = d.mensajes.map(m=>`
+      <div class="msg-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+          <div class="msg-asunto">${esc(m.asunto)}</div>
+          <span class="status-badge ${m.estado}">${m.estado}</span>
+        </div>
+        <div class="msg-texto">${esc(m.mensaje)}</div>
+        <div style="font-size:11px;color:var(--text-muted)">${fmtDate(m.created_at)}</div>
+        ${m.respuesta?`<div class="msg-respuesta"><div class="msg-r-label">✅ Respuesta del admin</div><div class="msg-r-texto">${esc(m.respuesta)}</div></div>`:''}
+      </div>`).join('');
+  } catch(e) { el.innerHTML='<div class="empty"><p>Error</p></div>'; }
+}
+
+// ==============================================
+// ADMIN TABS
+// ==============================================
+function adminTab(btn, pane) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(pane).classList.add('active');
+  if (pane==='ap-pedidos')   loadAPPedidos(apFilter);
+  if (pane==='ap-recargas')  loadAPRecargas();
+  if (pane==='ap-menu')      loadAPMenu();
+  if (pane==='ap-mensajes')  loadAPMensajes();
+  if (pane==='ap-usuarios')  loadAPUsuarios('');
+}
+
+// ADMIN: PEDIDOS
+function filterAP(el, f) {
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  apFilter = f;
+  loadAPPedidos(f);
+}
+
+async function loadAPPedidos(estado) {
+  const el = document.getElementById('ap-pedidos-list');
+  if (!el) return;
+  el.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  try {
+    const url = estado ? 'pedidos.php?action=all&estado='+estado : 'pedidos.php?action=all';
+    const d = await get(url);
+    if (!d.pedidos.length) { el.innerHTML='<div class="empty"><p>Sin pedidos</p></div>'; return; }
+    el.innerHTML = d.pedidos.map(p=>`
+      <div class="admin-pedido-card">
+        <div class="apcard-top">
+          <div>
+            <div class="order-num">Pedido #${p.id}</div>
+            <div class="order-date">${esc(p.usuario_nombre)} · ${esc(p.numero_control)} · ${esc(p.usuario_rol)}</div>
+            <div class="order-date">${fmtDate(p.created_at)}</div>
+          </div>
+          <span class="status-badge ${p.estado}">${estadoLbl(p.estado)}</span>
+        </div>
+        <div style="margin:6px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <span class="metodo-badge ${p.metodo_pago||'saldo'}">${metodoPagoLbl(p.metodo_pago)}</span>
+          ${p.pago_estado==='pendiente_pago'?`<span class="pago-pend-tag">⏳ Pago pendiente</span>`:''}
+        </div>
+        <div class="apcard-bot">
+          <span style="font-weight:700;color:var(--brand)">$${parseFloat(p.total).toFixed(2)}</span>
+          <div class="admin-actions">
+            <button class="btn-sm blue" onclick="viewPedido(${p.id})">Ver</button>
+            ${p.estado==='pendiente'?`<button class="btn-sm ok" onclick="updEstado(${p.id},'preparando')">Preparar →</button>`:''}
+            ${p.estado==='preparando'?`<button class="btn-sm ok" onclick="updEstado(${p.id},'listo')">Listo →</button>`:''}
+            ${p.estado==='listo'?`<button class="btn-sm ok" onclick="updEstado(${p.id},'entregado')">Entregado →</button>`:''}
+            ${p.pago_estado==='pendiente_pago'?`<button class="btn-sm ok" onclick="confirmarPago(${p.id})">✅ Cobrado</button>`:''}
+          </div>
+        </div>
+      </div>`).join('');
+  } catch(e) { el.innerHTML='<div class="empty"><p>Error</p></div>'; }
+}
+
+// ADMIN: RECARGAS
+async function loadAPRecargas() {
+  const el = document.getElementById('ap-recargas-list');
+  el.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  try {
+    const d = await get('saldo.php?action=todas_solicitudes');
+    if (!d.solicitudes.length) { el.innerHTML='<div class="empty"><p>Sin solicitudes</p></div>'; return; }
+    el.innerHTML = d.solicitudes.map(s=>`
+      <div class="admin-row">
+        <div class="admin-row-info">
+          <div class="name">${esc(s.usuario_nombre)} — $${parseFloat(s.monto).toFixed(2)}</div>
+          <div class="sub">${esc(s.numero_control)} · ${esc(s.usuario_rol)} · ${fmtDate(s.created_at)}</div>
+        </div>
+        ${s.estado==='pendiente'
+          ?`<div class="admin-actions"><button class="btn-sm ok" onclick="aprobar(${s.id})">✓ Aprobar</button><button class="btn-sm no" onclick="rechazar(${s.id})">✕</button></div>`
+          :`<span class="status-badge ${s.estado}">${s.estado}</span>`}
+      </div>`).join('');
+  } catch(e) { el.innerHTML='<div class="empty"><p>Error</p></div>'; }
+}
+
+async function aprobar(id) {
+  try { await post('saldo.php?action=aprobar',{id}); toast('Recarga aprobada ✓','ok'); loadAPRecargas(); }
+  catch(e) { toast(e.message,'err'); }
+}
+async function rechazar(id) {
+  try { await post('saldo.php?action=rechazar',{id}); toast('Solicitud rechazada',''); loadAPRecargas(); }
+  catch(e) { toast(e.message,'err'); }
+}
+
+// ADMIN: MENÚ
+async function loadAPMenu() {
+  const el = document.getElementById('ap-menu-list');
+  el.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  if (!cats.length) {
+    const cd = await get('menu.php?action=categorias');
+    cats = cd.categorias;
+  }
+  document.getElementById('prod-cat').innerHTML = cats.map(c=>`<option value="${c.id}">${c.icono} ${c.nombre}</option>`).join('');
+  try {
+    const d = await get('menu.php?action=list');
+    menuItems = d.items;
+    if (!d.items.length) { el.innerHTML='<div class="empty"><p>Sin productos</p></div>'; return; }
+    el.innerHTML = d.items.map(item=>`
+      <div class="admin-row">
+        <div class="admin-row-info">
+          <div class="name">${esc(item.nombre)}</div>
+          <div class="sub">$${parseFloat(item.precio).toFixed(2)} · ${esc(item.categoria_nombre||'')}</div>
+        </div>
+        <div class="admin-actions">
+          <button class="btn-sm blue" onclick='editProd(${JSON.stringify(item)})'>Editar</button>
+          <button class="btn-sm ${item.disponible?'no':'ok'}" onclick="toggleProd(${item.id})">${item.disponible?'Ocultar':'Mostrar'}</button>
+        </div>
+      </div>`).join('');
+  } catch(e) { el.innerHTML='<div class="empty"><p>Error</p></div>'; }
+}
+
+function openAddProd() {
+  document.getElementById('prod-id').value='';
+  document.getElementById('prod-nombre').value='';
+  document.getElementById('prod-desc').value='';
+  document.getElementById('prod-precio').value='';
+  document.getElementById('addprod-title').textContent='Agregar producto';
+  document.getElementById('mod-addprod').classList.add('open');
+}
+
+function editProd(item) {
+  document.getElementById('prod-id').value=item.id;
+  document.getElementById('prod-nombre').value=item.nombre;
+  document.getElementById('prod-desc').value=item.descripcion||'';
+  document.getElementById('prod-precio').value=item.precio;
+  document.getElementById('prod-cat').value=item.categoria_id;
+  document.getElementById('addprod-title').textContent='Editar producto';
+  document.getElementById('mod-addprod').classList.add('open');
+}
+
+async function saveProd() {
+  const id = document.getElementById('prod-id').value;
+  const body = {
+    nombre: document.getElementById('prod-nombre').value.trim(),
+    descripcion: document.getElementById('prod-desc').value.trim(),
+    precio: document.getElementById('prod-precio').value,
+    categoria_id: document.getElementById('prod-cat').value,
+    disponible:1
+  };
+  if (!body.nombre||!body.precio) return toast('Nombre y precio requeridos','err');
+  try {
+    if (id) {
+      const res = await fetch(`${API}/menu.php?action=update&id=${id}`,{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
+      const r = await res.json(); if (!res.ok) throw new Error(r.error);
+    } else {
+      await post('menu.php?action=create',body);
+    }
+    toast(id?'Producto actualizado ✓':'Producto creado ✓','ok');
+    closeMod('mod-addprod');
+    menuItems=[];
+    loadAPMenu();
+  } catch(e) { toast(e.message,'err'); }
+}
+
+async function toggleProd(id) {
+  try { await post('menu.php?action=toggle',{id}); menuItems=[]; loadAPMenu(); }
+  catch(e) { toast(e.message,'err'); }
+}
+
+// ADMIN: MENSAJES
+async function loadAPMensajes() {
+  const el = document.getElementById('ap-mensajes-list');
+  el.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  try {
+    const d = await get('mensajes.php?action=all');
+    if (!d.mensajes.length) { el.innerHTML='<div class="empty"><p>Sin mensajes</p></div>'; return; }
+    el.innerHTML = d.mensajes.map(m=>`
+      <div class="msg-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px">
+          <div>
+            <div class="msg-asunto">${esc(m.asunto)}</div>
+            <div style="font-size:11px;color:var(--text-muted)">${esc(m.usuario_nombre)} · ${esc(m.numero_control)} · ${fmtDate(m.created_at)}</div>
+          </div>
+          <span class="status-badge ${m.estado}">${m.estado}</span>
+        </div>
+        <div class="msg-texto">${esc(m.mensaje)}</div>
+        ${m.respuesta?`<div class="msg-respuesta"><div class="msg-r-label">Tu respuesta</div><div class="msg-r-texto">${esc(m.respuesta)}</div></div>`:''}
+        ${m.estado!=='cerrado'?`<div style="margin-top:10px"><button class="btn-sm blue" onclick="openResp(${m.id},'${escQ(m.mensaje)}')">Responder</button></div>`:''}
+      </div>`).join('');
+  } catch(e) { el.innerHTML='<div class="empty"><p>Error</p></div>'; }
+}
+
+function openResp(id, texto) {
+  curMsgId=id;
+  document.getElementById('mod-msg-original').textContent=texto;
+  document.getElementById('admin-resp').value='';
+  document.getElementById('mod-responder').classList.add('open');
+}
+
+async function enviarResp() {
+  const r = document.getElementById('admin-resp').value.trim();
+  if (!r) return toast('Escribe una respuesta','err');
+  try {
+    await post('mensajes.php?action=responder',{id:curMsgId,respuesta:r});
+    toast('Respuesta enviada ✓','ok');
+    closeMod('mod-responder');
+    loadAPMensajes();
+  } catch(e) { toast(e.message,'err'); }
+}
+
+// ADMIN: USUARIOS
+async function loadAPUsuarios(search) {
+  const el = document.getElementById('ap-usuarios-list');
+  el.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  try {
+    const url = search ? 'saldo.php?action=usuarios&search='+encodeURIComponent(search) : 'saldo.php?action=usuarios';
+    const d = await get(url);
+    if (!d.usuarios.length) { el.innerHTML='<div class="empty"><p>Sin usuarios</p></div>'; return; }
+    el.innerHTML = d.usuarios.map(u=>`
+      <div class="admin-row">
+        <div class="admin-row-info">
+          <div class="name">${esc(u.nombre)}</div>
+          <div class="sub">${esc(u.numero_control)} · ${u.rol} · Saldo: $${parseFloat(u.saldo).toFixed(2)}</div>
+        </div>
+        <button class="btn-sm ok" onclick="recargarUser(${u.id},'${escQ(u.nombre)}')">💳 Recargar</button>
+      </div>`).join('');
+  } catch(e) { el.innerHTML='<div class="empty"><p>Error</p></div>'; }
+}
+
+function searchUsers() {
+  clearTimeout(userSearchTimer);
+  userSearchTimer = setTimeout(()=>loadAPUsuarios(document.getElementById('user-search').value),400);
+}
+
+async function recargarUser(uid, nombre) {
+  const m = prompt('¿Cuánto recargar a '+nombre+'? (pesos)');
+  if (!m||isNaN(m)||parseFloat(m)<=0) return;
+  try {
+    const r = await post('saldo.php?action=recargar_directo',{usuario_id:uid,monto:parseFloat(m)});
+    toast(r.message,'ok');
+    loadAPUsuarios(document.getElementById('user-search').value||'');
+  } catch(e) { toast(e.message,'err'); }
+}
+
+// ==============================================
+// MODALES
+// ==============================================
+function closeMod(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+// ==============================================
+// API HELPERS
+// ==============================================
+async function get(endpoint) {
+  const r = await fetch(`${API}/${endpoint}`,{headers:{Authorization:'Bearer '+token}});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error||'Error del servidor');
+  return d;
+}
+
+async function post(endpoint, body) {
+  const r = await fetch(`${API}/${endpoint}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error||'Error del servidor');
+  return d;
+}
+
+// ==============================================
+// UTILS
+// ==============================================
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent=msg; t.className='show'+(type?' '+type:'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',3000);
+}
+
+function fmtDate(s) {
+  if (!s) return '';
+  return new Date(s).toLocaleDateString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+
+function estadoLbl(e) {
+  return {pendiente:'⏳ Pendiente',preparando:'👨‍🍳 Preparando',listo:'✅ Listo',entregado:'📦 Entregado',cancelado:'❌ Cancelado'}[e]||e;
+}
+
+function metodoPagoLbl(m) {
+  return {saldo:'💳 Saldo ITSCO',efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'📲 Transferencia'}[m||'saldo']||m;
+}
+
+async function confirmarPago(pedidoId) {
+  try {
+    await post('pedidos.php?action=confirmar_pago', {id: pedidoId});
+    toast('Pago confirmado ✓','ok');
+    closeMod('mod-pedido');
+    loadAPPedidos(apFilter);
+  } catch(e) { toast(e.message,'err'); }
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escQ(s) { return String(s||'').replace(/'/g,"\\'"); }
+</script>
+</body>
+</html>
